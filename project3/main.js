@@ -12,16 +12,26 @@ let assets;
 
 // game variables
 let startScene;
-let gameScene, background;
+let washScene, background;
+let dressUpScene;
 let gameOverScene;
 
 //assigns classes here otherwise it blows up
-//makes it a global variable I GUESS
+
+//---WASH SCENE---
 const customer = new Character();
 customer.dried = false;
 customer.wet = false;
 const towel = new Towel();
 const showerHead = new ShowerHead();
+
+//---DRESS UP SCENE---
+const dressUpDoll = new DressUpDoll();
+
+//-Clothing Array-
+let clothingArray = [];
+const shirt = new Clothing();
+
 
 // Load all assets
 loadImages();
@@ -35,7 +45,8 @@ async function loadImages() {
         cleanCharacter: "images/cleanRody.jpg",
         salonInterior: "images/salonInterior.jpg",
         showerHead: "images/showerHead.png",
-        towel: "images/towell.png"
+        towel: "images/towell.png",
+        dressUpDoll: "images/rodyFullBody.jpg"
     });
 
     // The second argument is a callback function that is called whenever the loader makes progress.
@@ -59,12 +70,17 @@ async function setup() {
     startScene = new PIXI.Container();
     stage.addChild(startScene);
 
-    gameScene = new PIXI.Container();
-    gameScene.visible = false;
-    stage.addChild(gameScene);
+    washScene = new PIXI.Container();
+    washScene.visible = false;
+    stage.addChild(washScene);
+
+    dressUpScene = new PIXI.Container();
+    dressUpScene.visible = false;
+    stage.addChild(dressUpScene);
 
     createLabelsAndButtons();
     createSalonScene();
+    createClosetScene();
 
     app.ticker.add(gameLoop);
 }
@@ -72,16 +88,67 @@ async function setup() {
 //this creates the salon scene
 function createSalonScene(){
     //adds child to scene and assigns starter textures
-
     //creates character
-    gameScene.addChild(customer);
+    washScene.addChild(customer);
     customer.texture = (assets.dirtyCharacter)
 
     //creates towel and shower tools
-    gameScene.addChild(towel);
+    washScene.addChild(towel);
     towel.texture = (assets.towel);
-    gameScene.addChild(showerHead);
+    washScene.addChild(showerHead);
     showerHead.texture = (assets.showerHead);
+}
+
+//creates closet scene
+function createClosetScene(){
+    dressUpScene.addChild(dressUpDoll);
+    dressUpDoll.texture = (assets.dressUpDoll)
+        
+    dressUpScene.addChild(shirt);
+}
+
+function toCloset(){
+    if (customer.dried == true){
+        washScene.visible = false;
+        dressUpScene.visible = true;
+    }
+}
+
+function addClothes(){
+    //ADD ALL NEW CLOTHES ITEM HERE
+    clothingArray.push(new Clothing(assets.towel));
+    clothingArray.push(new Clothing(assets.dryingCharacter));
+
+}
+
+function createClothesButtons(){
+    //sets x start position
+    let xPos = 50;
+    let buttonArray = [];
+    //goes through each article of clothing and makes them into clickable buttons
+    for (let index = 0; index < clothingArray.length; index++) {
+        const element = clothingArray[index];
+        let buttonArray = new PIXI.Sprite({ texture: element.texture});
+        buttonArray.x = xPos;
+        buttonArray.y = 100;
+        buttonArray.eventMode = "static";
+        buttonArray.cursor = "pointer";
+        buttonArray.addEventListener('click', function () {
+            wearItem(element.texture);
+        });
+        buttonArray.on("pointerover", (e) => (e.target.alpha = 0.7));
+        buttonArray.on("pointerout", (e) => (e.currentTarget.alpha = 1.0));
+        buttonArray.zIndex = 2;
+        buttonArray.scale = .1;
+        dressUpScene.addChild(buttonArray);
+        xPos = xPos + 150;
+    }
+}
+
+//triggered once worn
+function wearItem(clothesSprite){
+    console.log("putting it on and such");
+    shirt.texture = clothesSprite;
 }
 
 function createLabelsAndButtons() {
@@ -125,9 +192,24 @@ function createLabelsAndButtons() {
     startButton.on("pointerout", (e) => (e.currentTarget.alpha = 1.0));
     startScene.addChild(startButton);
 
+    //---WASH SCENE BUTTONS AND BACKGROUNDS---
     let salonBG = new Background(assets.salonInterior);
-    gameScene.addChild(salonBG);
+    washScene.addChild(salonBG);
 
+    let closetProgress = new PIXI.Text({ text: "To The Closet!", style: buttonStyle });
+    closetProgress.x = sceneWidth / 2 - startButton.width / 2;
+    closetProgress.y = 100;
+    closetProgress.eventMode = "static";
+    closetProgress.cursor = "pointer";
+    closetProgress.on("pointerup", toCloset);
+    closetProgress.on("pointerover", (e) => (e.target.alpha = 0.7));
+    closetProgress.on("pointerout", (e) => (e.currentTarget.alpha = 1.0));
+    washScene.addChild(closetProgress);
+
+    //---CLOSET SCENE BUTTONS---
+    addClothes();
+    createClothesButtons();
+        
     let textStyle = {
 
         fill: 0xffffff,
@@ -143,7 +225,7 @@ function createLabelsAndButtons() {
 
 function startGame() {
     startScene.visible = false;
-    gameScene.visible = true;
+    washScene.visible = true;
 }
 
 function gameLoop() {
@@ -152,7 +234,7 @@ function gameLoop() {
     if (dt > 1 / 12) dt = 1 / 12;
 
     //MAIN GAME SCENE
-    if (gameScene.visible){
+    if (washScene.visible){
         console.log(distanceBetweenTwoPoints(customer, showerHead));
         //checks if character can be made wet
         if (distanceBetweenTwoPoints(customer, showerHead)<=120){
@@ -176,14 +258,14 @@ function gameLoop() {
 }
 
 
-let dragTarget = null;
+//----TOWEL AND SHOWERHEAD SCRIPTS----
 
+let dragTarget = null;
 app.stage.eventMode = 'static';
 app.stage.on('pointerup', onDragEnd);
 app.stage.on('pointerupoutside', onDragEnd);
 
-//dragging code for towel and shower
-
+//Dragging
 function onDragMove(event) {
   if (dragTarget) {
     dragTarget.parent.toLocal(event.global, null, dragTarget.position);
@@ -208,9 +290,7 @@ function onDragEnd() {
   }
 }
 
-//collision code
-
-// Calculate the distance between two given points
+//Distance Calculation
 function distanceBetweenTwoPoints(p1, p2) {
     const a = p1.x - p2.x;
     const b = p1.y - p2.y;
