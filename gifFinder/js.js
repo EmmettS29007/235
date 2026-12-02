@@ -84,6 +84,7 @@
 			bigString += line;
 		}
 		
+		console.log(bigString);
 		// 6 - display final results to user
 		document.querySelector("#content").innerHTML = bigString;
 

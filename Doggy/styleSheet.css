@@ -2,6 +2,7 @@ body{
 	font-family:'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
     text-align: center;
     background-image: url("1036.png");
+	color:rgb(197, 233, 233);
 }
  		
 h1{
@@ -27,11 +28,30 @@ h2{
     }
 }
 
+footer{
+	padding: 20px;
+	background-color: rgba(134, 115, 86, 0.836);
+}
+
 #content{
+	display: block;
     img{
-        border:8px,solid, #c1d1ee;
+        border-width: 8px;
+		border-style: solid;
+		border-color: rgb(197, 233, 233);
+		max-width: 300px;
+		max-height: 300px;
+		margin: 5px;
+		vertical-align: middle;
     }
- 	
+}
+
+select{
+	font-family:'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+    text-align: center;
+	border-width: 3px;
+	border-style:solid;
+	border-color: rgb(197, 233, 233);
 }
 
 button{
@@ -39,7 +59,7 @@ button{
 	cursor : pointer;
 	border-style : solid;
 	border-width : 1px;
-	border-radius : 50px;
+	border-radius : 5px;
 	padding : 10px 18px;
 	box-shadow : 0 1px 4px rgba(0,0,0,.6);
 	font-size : 9.5pt;
@@ -52,8 +72,7 @@ button{
 		
 button.green{
 	border-color: #5bf4ff;
-	background: #c1d1ee;
-	background: linear-gradient(to top, #8fd1d6 0%,#00488c 100%);
+	background: #95a2bb;
 }
 		
 button:hover{
@@ -65,5 +84,4 @@ button:active{
 	box-shadow : 0 0 6px rgba(0,0,0,.6);
 	}
 		
-button:focus {outline:0;}
-		
+button:focus {outline:0;}		

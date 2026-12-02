@@ -1,184 +1,37 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-	<meta charset="utf-8" />
+	<meta charset="utf-8">
  	<title>Dog Finder</title>
  	<link rel="stylesheet" href="styleSheet.css">
-
-  <script>
-  "use strict";
-	window.onload = init;
-	
-	function init(){
-		getBreedList();
-		document.querySelector("#search").onclick = getData;
-		document.querySelector("#byBreed").onclick = getBreedSpecificData;
-	}
-	
-	
-	function getData(){
-		// 1 - main entry point to web service
-		const SERVICE_URL = "https://dog.ceo/api/breeds/image/random";
-		
-		// No API Key required!
-		
-		// 2 - build up our URL string
-		// not necessary for this service endpoint
-		let url = SERVICE_URL;
-		
-		// 3 - parse the user entered term we wish to search
-		// not necessary for this service endpoint
-		
-		// 4 - update the UI
-		document.querySelector("#debug").innerHTML = `<b>Querying web service with:</b> <a href="${url}" target="_blank">${url}</a>`;
-		
-		// 5 - create a new XHR object
-		let xhr = new XMLHttpRequest();
-
-		// 6 - set the onload handler
-		xhr.onload = dataLoaded;
-	
-		// 7 - set the onerror handler
-		xhr.onerror = dataError;
-
-		// 8 - open connection and send the request
-		xhr.open("GET",url);
-		xhr.send();
-	}
-	
-	function getBreedSpecificData(){
-		let breedname = document.getElementById("breeds").value
-		// 1 - main entry point to web service
-		const SERVICE_URL = "https://dog.ceo/api/breed/" + breedname + "/images/random";
-		
-		// No API Key required!
-		
-		// 2 - build up our URL string
-		// not necessary for this service endpoint
-		let url = SERVICE_URL;
-		
-		// 3 - parse the user entered term we wish to search
-		// not necessary for this service endpoint
-		
-		// 4 - update the UI
-		document.querySelector("#debug").innerHTML = `<b>Querying web service with:</b> <a href="${url}" target="_blank">${url}</a>`;
-		
-		// 5 - create a new XHR object
-		let xhr = new XMLHttpRequest();
-
-		// 6 - set the onload handler
-		xhr.onload = dataLoaded;
-	
-		// 7 - set the onerror handler
-		xhr.onerror = dataError;
-
-		// 8 - open connection and send the request
-		xhr.open("GET",url);
-		xhr.send();
-	}
-	
-	function getBreedList(){
-		// 5 - create a new XHR object
-		let xhr = new XMLHttpRequest();
-
-		// 6 - set the onload handler
-		xhr.onload = breedListLoaded;
-	
-		// 7 - set the onerror handler
-		xhr.onerror = dataError;
-
-		// 8 - open connection and send the request
-		xhr.open("GET","https://dog.ceo/api/breeds/list/all");
-		xhr.send();
-	}
-	
-	function dataError(e){
-		console.log("An error occurred");
-	}
-	
-	function dataLoaded(e){
-		// 1 - e.target is the xhr object
-		let xhr = e.target;
-	
-		// 2 - xhr.responseText is the JSON file we just downloaded
-		console.log(xhr.responseText);
-	
-		// 3 - turn the text into a parsable JavaScript object
-		let obj = JSON.parse(xhr.responseText);
-		
-		// 4 - if there are no results, print a message and return
-		// Here, we don't get an array back, but instead a single object literal with 2 properties
-		if(obj.status != "success"){
-			document.querySelector("#content").innerHTML = "<p><i>There was a problem!</i></p>";
-			return; // Bail out
-		}
-		
-		// 5 - if there is an array of results, loop through them
-		let results = obj.data
-		let bigString = "<p><i>Here is the result!</i></p>";
-		let src = obj.message;
-		
-		bigString += `<img src="${src}" alt="random dog" />`
-		
-		// 6 - display final results to user
-		document.querySelector("#content").innerHTML = bigString;
-	}
-
-	function breedListLoaded(e){
-		// 1 - e.target is the xhr object
-		let xhr = e.target;
-	
-		// 2 - xhr.responseText is the JSON file we just downloaded
-		console.log(xhr.responseText);
-	
-		// 3 - turn the text into a parsable JavaScript object
-		let obj = JSON.parse(xhr.responseText);
-		
-		// 4 - if there are no results, print a message and return
-		// Here, we don't get an array back, but instead a single object literal with 2 properties
-		if(obj.status != "success"){
-			document.querySelector("#content").innerHTML = "<p><i>There was a problem!</i></p>";
-			return; // Bail out
-		}
-		
-		// 5 - if there is an array of results, loop through them
-		let results = obj.message;
-
-		console.log(results)
-		console.log(Object.keys(results).length);
-
-		for (let index = 0; index < Object.keys(results).length; index++) {
-			const element = Object.keys(results)[index];
-			createMenuBreed(element);
-		}
-	}
-
-	function createMenuBreed(name) {
-  		var opt = document.createElement('option');
-    	opt.value = name;
-    	opt.innerHTML = name;
-    	document.getElementById("breeds").appendChild(opt);
-	}
-
-  </script>
-
+	<script src="js.js"></script>   
 </head>
 <body>
-<header>
- <h1>Dog Finder</h1>
-</header>
+		<header>
+		<h1>Dog Finder</h1>
+		</header>
 
-<p><button type="button" id="search" class="green">Random Dog!</button></p>
-<p><button type="button" id="byBreed" class="green">Search by breed</button></p>
+		<p><button type="button" id="search" class="green">Random Dog!</button></p>
+		<p><button type="button" id="byBreed" class="green">Search by breed</button></p>
 
-<select name="breed" id="breeds"></select>
+		<select name="breed" id="breeds"></select>
+		<select name="howMany" id="howMany">
+			<option>1</option>
+			<option>5</option>
+			<option>10</option>
+			<option>25</option>
+			<option>50</option>
+		</select>
+		<p id = "lastSearch" >Last Breed Searched: None yet!</p>
 
-<p id="debug"></p>
-
-<h2>Results</h2>
- <div id="content">
- <p>No data yet!</p>
- </div>
- 
+		<h2>Results</h2>
+		<div id="content">
+			<p>No data yet!</p>
+		</div>
+	<footer>
+		<p id="debug"></p>
+		<br>
+		<a href="documentation.html">Documentation!</a>
+	</footer>
 </body>
 </html>
