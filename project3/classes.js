@@ -54,9 +54,21 @@ class DressUpDoll extends PIXI.Sprite {
     }
 }
 
-class Clothing extends PIXI.Sprite{
+class Shirt extends PIXI.Sprite{
         constructor(texture, x=250, y=400) {
         super(texture);
+        this.garmentType = "shirt";
+        this.anchor.set(.5, .5);
+        this.scale.set(.1);
+        this.x = x;
+        this.y = y;
+    }
+}
+
+class Pants extends PIXI.Sprite{
+        constructor(texture, x=250, y=600) {
+        super(texture);
+        this.garmentType = "pants";
         this.anchor.set(.5, .5);
         this.scale.set(.1);
         this.x = x;

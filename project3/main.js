@@ -24,13 +24,15 @@ customer.dried = false;
 customer.wet = false;
 const towel = new Towel();
 const showerHead = new ShowerHead();
+const closetProgress = new PIXI.Text({ text: "To The Closet!" });
 
 //---DRESS UP SCENE---
 const dressUpDoll = new DressUpDoll();
 
 //-Clothing Array-
 let clothingArray = [];
-const shirt = new Clothing();
+const shirt = new Shirt();
+const pants = new Pants();
 
 
 // Load all assets
@@ -105,6 +107,7 @@ function createClosetScene(){
     dressUpDoll.texture = (assets.dressUpDoll)
         
     dressUpScene.addChild(shirt);
+    dressUpScene.addChild(pants);
 }
 
 function toCloset(){
@@ -116,9 +119,9 @@ function toCloset(){
 
 function addClothes(){
     //ADD ALL NEW CLOTHES ITEM HERE
-    clothingArray.push(new Clothing(assets.towel));
-    clothingArray.push(new Clothing(assets.dryingCharacter));
-
+    clothingArray.push(new Shirt(assets.towel));
+    clothingArray.push(new Shirt(assets.dryingCharacter));
+    clothingArray.push(new Pants(assets.showerHead));
 }
 
 function createClothesButtons(){
@@ -134,7 +137,7 @@ function createClothesButtons(){
         buttonArray.eventMode = "static";
         buttonArray.cursor = "pointer";
         buttonArray.addEventListener('click', function () {
-            wearItem(element.texture);
+            wearItem(element.garmentType,element.texture);
         });
         buttonArray.on("pointerover", (e) => (e.target.alpha = 0.7));
         buttonArray.on("pointerout", (e) => (e.currentTarget.alpha = 1.0));
@@ -146,9 +149,14 @@ function createClothesButtons(){
 }
 
 //triggered once worn
-function wearItem(clothesSprite){
+function wearItem(garmentType, clothesSprite){
     console.log("putting it on and such");
-    shirt.texture = clothesSprite;
+    if(garmentType == "shirt"){
+        shirt.texture = clothesSprite;
+    }
+    if(garmentType == "pants"){
+        pants.texture = clothesSprite;
+    }
 }
 
 function createLabelsAndButtons() {
@@ -196,7 +204,6 @@ function createLabelsAndButtons() {
     let salonBG = new Background(assets.salonInterior);
     washScene.addChild(salonBG);
 
-    let closetProgress = new PIXI.Text({ text: "To The Closet!", style: buttonStyle });
     closetProgress.x = sceneWidth / 2 - startButton.width / 2;
     closetProgress.y = 100;
     closetProgress.eventMode = "static";
@@ -205,10 +212,21 @@ function createLabelsAndButtons() {
     closetProgress.on("pointerover", (e) => (e.target.alpha = 0.7));
     closetProgress.on("pointerout", (e) => (e.currentTarget.alpha = 1.0));
     washScene.addChild(closetProgress);
+    closetProgress.visible = false;
 
     //---CLOSET SCENE BUTTONS---
     addClothes();
     createClothesButtons();
+    let picture = new PIXI.Text({ text: "Take a Picture!", style: buttonStyle });
+    picture.x = sceneWidth / 2 - startButton.width / 2;
+    picture.y = 100;
+    picture.eventMode = "static";
+    picture.cursor = "pointer";
+    picture.on("pointerup", screenshot);
+    picture.zIndex = 2;
+    picture.on("pointerover", (e) => (e.target.alpha = 0.7));
+    picture.on("pointerout", (e) => (e.currentTarget.alpha = 1.0));
+    dressUpScene.addChild(picture);
         
     let textStyle = {
 
@@ -221,6 +239,19 @@ function createLabelsAndButtons() {
         stroke: { color: 0xff0000, width: 4 },
     }
 
+}
+
+async function screenshot(){
+    app.stop();
+    const url = await app.renderer.extract.base64(bunnyContainer);
+    const a = document.createElement('a');
+
+    document.body.append(a);
+    a.download = 'screenshot';
+    a.href = url;
+    a.click();
+    a.remove();
+    app.start();
 }
 
 function startGame() {
@@ -253,6 +284,7 @@ function gameLoop() {
         //checks if character is dried and the towel is away
         if (distanceBetweenTwoPoints(customer, towel)>=120 && customer.dried == true){
             customer.texture = (assets.cleanCharacter);
+            closetProgress.visible = true;
         }
     }
 }
