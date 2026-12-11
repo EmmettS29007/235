@@ -1,0 +1,4 @@
+{
+    "chat.agent.enabled": false,
+    "terminal.integrated.allowInUntrustedWorkspace": true
+}

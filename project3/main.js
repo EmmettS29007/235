@@ -48,7 +48,7 @@ async function loadImages() {
         salonInterior: "images/salonInterior.jpg",
         showerHead: "images/showerHead.png",
         towel: "images/towell.png",
-        dressUpDoll: "images/rodyFullBody.jpg"
+        dressUpDoll: "images/blissFullBody.png"
     });
 
     // The second argument is a callback function that is called whenever the loader makes progress.
